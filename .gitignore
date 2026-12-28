@@ -1,0 +1,15 @@
+# Go
+backend/bin/
+*.test
+*.out
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/*.local
+
+# Env and local artifacts
+.env
+.env.*
+!.env.example
+*.log
