@@ -1,6 +1,6 @@
 // Package ledger writes stock movement rows. Every stock change must call
 // Record inside the same transaction as the UPDATE to products.stock, so the
-// movement history can never disagree with the current stock.
+// movement history and the current stock stay in sync.
 package ledger
 
 import (

@@ -19,7 +19,7 @@ const (
 	StatusLowStock = "low_stock"
 )
 
-// sortColumns is an allow-list: user input never reaches SQL unchecked.
+// sortColumns is an allow-list: only these columns can be sorted on.
 var sortColumns = map[string]string{
 	"sku":        "p.sku",
 	"name":       "p.name",

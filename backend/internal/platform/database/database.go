@@ -20,7 +20,7 @@ import (
 //go:embed migrations/*.sql
 var migrationFiles embed.FS
 
-// Open creates a pool and verifies connectivity. The URL is never included in
+// Open creates a pool and verifies connectivity. The URL is left out of
 // returned errors so credentials cannot leak into logs.
 func Open(ctx context.Context, url string, maxConns int32) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(url)

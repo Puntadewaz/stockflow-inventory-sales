@@ -2,7 +2,7 @@ import { ApiError } from '../api/client';
 
 /**
  * Maps any thrown value to a human, actionable message. Codes are matched
- * here, in one place, so the UI never parses server message text.
+ * here, in one place, so the UI doesn't have to parse server message text.
  */
 export function describeError(err: unknown): string {
   if (!(err instanceof ApiError)) return 'Something went wrong. Please try again.';

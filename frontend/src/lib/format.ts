@@ -4,7 +4,7 @@ const idr = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 });
 
-/** "Rp 1.234.567". Amounts are integer IDR from the API; never floats. */
+/** "Rp 1.234.567". Amounts are whole rupiah (integers) from the API. */
 export function formatIDR(amount: number): string {
   return idr.format(amount);
 }
@@ -19,7 +19,7 @@ const UNITS: Array<[string, number]> = [
 
 /**
  * Compact labels such as "2h ago" (spec wording). Pure: pass `now` in tests.
- * Returns "Never" for null. Future timestamps (clock skew) show as "just now".
+ * A null input gives the "Never" label. Future timestamps (clock skew) show as "just now".
  */
 export function formatRelative(iso: string | null, now: Date = new Date()): string {
   if (iso === null) return 'Never';

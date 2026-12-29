@@ -1,6 +1,6 @@
 // Package apperr defines the application error type that every layer returns.
 // The HTTP layer maps it to the public error envelope; anything that is not an
-// *Error is treated as an internal failure and never shown to clients.
+// *Error is treated as an internal failure and is hidden from clients.
 package apperr
 
 import (

@@ -17,9 +17,26 @@ func NewHandler(svc *Service, logger *slog.Logger) *Handler {
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/orders", h.list)
 	mux.HandleFunc("POST /api/orders", h.create)
 	mux.HandleFunc("GET /api/orders/{id}", h.get)
 	mux.HandleFunc("POST /api/orders/{id}/cancel", h.cancel)
+}
+
+func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+	params, err := ParseListParams(r.URL.Query().Get)
+	if err != nil {
+		httpx.Error(w, r, h.logger, err)
+		return
+	}
+	res, err := h.svc.List(r.Context(), params)
+	if err != nil {
+		httpx.Error(w, r, h.logger, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, httpx.ListBody{
+		Data: res.Items, Page: params.Page, Limit: params.Limit, Total: res.Total,
+	})
 }
 
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {

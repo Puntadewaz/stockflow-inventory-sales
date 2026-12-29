@@ -1,5 +1,5 @@
-// Shared API contract types. Keep in sync with backend response shapes
-// (snake_case JSON). Every field here is produced by the Go handlers.
+// Types for API responses. Keep them in sync with the backend
+// (snake_case JSON). Each field here comes from a Go handler.
 
 export interface Product {
   id: number;
@@ -47,6 +47,23 @@ export interface Order {
   created_at: string;
   cancelled_at: string | null;
   items: OrderItem[];
+}
+
+/** One row of GET /api/orders. Line items come from GET /api/orders/:id. */
+export interface OrderSummary {
+  id: number;
+  customer: string;
+  status: OrderStatus;
+  total: number;
+  item_count: number;
+  created_at: string;
+  cancelled_at: string | null;
+}
+
+export interface OrderListParams {
+  status?: OrderStatus;
+  page?: number;
+  limit?: number;
 }
 
 export interface ListResponse<T> {

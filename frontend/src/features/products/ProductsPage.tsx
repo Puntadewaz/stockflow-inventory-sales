@@ -5,7 +5,7 @@ import { describeError } from '../../lib/errors';
 import { formatIDR, formatRelative } from '../../lib/format';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { LOW_STOCK_LIMIT } from '../../lib/validation';
-import { Button, EmptyState, ErrorState, Skeleton, StatusBadge } from '../../components/ui';
+import { Button, EmptyState, ErrorState, Skeleton, StatusBadge, StockMeter } from '../../components/ui';
 import { AdjustStockDialog } from './AdjustStockDialog';
 
 const PAGE_SIZE = 20;
@@ -206,7 +206,12 @@ function ProductTable({
               <td className="mono">{p.sku}</td>
               <td>{p.name}</td>
               <td className="num">{formatIDR(p.price)}</td>
-              <td className={`num ${p.stock <= LOW_STOCK_LIMIT ? 'text-warning' : ''}`}>{p.stock}</td>
+              <td className="num">
+                <span className="stock-cell">
+                  <StockMeter stock={p.stock} />
+                  <span className={`stock-cell__value ${p.stock <= LOW_STOCK_LIMIT ? 'text-warning' : ''}`}>{p.stock}</span>
+                </span>
+              </td>
               <td>
                 {p.is_active ? <StatusBadge tone="success">Active</StatusBadge> : <StatusBadge tone="muted">Inactive</StatusBadge>}
               </td>

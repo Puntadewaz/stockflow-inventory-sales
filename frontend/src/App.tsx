@@ -1,58 +1,49 @@
 import { useState } from 'react';
-import { CreateOrderPage } from './features/orders/CreateOrderPage';
-import { OrderDetailPage } from './features/orders/OrderDetailPage';
+import { OrdersPage } from './features/orders/OrdersPage';
 import { ProductsPage } from './features/products/ProductsPage';
 
-type View = { name: 'products' } | { name: 'new-order' } | { name: 'order'; id: number };
+type Section = 'products' | 'orders';
+
+const SECTIONS: { value: Section; label: string }[] = [
+  { value: 'products', label: 'Products' },
+  { value: 'orders', label: 'Orders' },
+];
 
 /**
- * Three screens don't justify a router dependency. State-based views keep the
- * bundle small; deep links to orders are a known limitation (see README).
+ * Two sections don't justify a router dependency. Orders create and detail views
+ * open as sheets on the same page, so there is no separate "new order" screen.
  */
 export default function App() {
-  const [view, setView] = useState<View>({ name: 'products' });
-  const navActive = view.name === 'new-order' ? 'new-order' : 'products';
+  const [section, setSection] = useState<Section>('products');
 
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      {/* Header and main share the .container class so their edges line up. */}
       <header className="topbar">
-        <div className="topbar__inner">
+        <div className="container topbar__inner">
           <span className="brand">StockFlow</span>
-          <nav aria-label="Main">
-            <button
-              type="button"
-              className="nav-link"
-              aria-current={navActive === 'products' ? 'page' : undefined}
-              onClick={() => setView({ name: 'products' })}
-            >
-              Products
-            </button>
-            <button
-              type="button"
-              className="nav-link"
-              aria-current={navActive === 'new-order' ? 'page' : undefined}
-              onClick={() => setView({ name: 'new-order' })}
-            >
-              New order
-            </button>
+          <nav aria-label="Main" className="nav">
+            {SECTIONS.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                className="nav-link"
+                aria-current={section === s.value ? 'page' : undefined}
+                onClick={() => setSection(s.value)}
+              >
+                {s.label}
+              </button>
+            ))}
           </nav>
         </div>
       </header>
 
-      <main id="main" tabIndex={-1}>
-        {view.name === 'products' && <ProductsPage />}
-        {view.name === 'new-order' && (
-          <CreateOrderPage
-            onCancel={() => setView({ name: 'products' })}
-            onCreated={(id) => setView({ name: 'order', id })}
-          />
-        )}
-        {view.name === 'order' && (
-          <OrderDetailPage orderId={view.id} onBack={() => setView({ name: 'products' })} />
-        )}
+      <main id="main" tabIndex={-1} className="container">
+        {section === 'products' && <ProductsPage />}
+        {section === 'orders' && <OrdersPage />}
       </main>
     </div>
   );

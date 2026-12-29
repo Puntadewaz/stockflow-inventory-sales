@@ -1,6 +1,6 @@
 // Package order implements sales orders. Creating an order is the critical
-// path of the system: stock must never go negative and an order must never
-// exist without its stock movements (or vice versa). See Service.Create.
+// path of the system: stock must never go negative, and an order can't exist
+// without its stock movements (or the other way around). See Service.Create.
 package order
 
 import (
@@ -43,7 +43,7 @@ type Order struct {
 	Items       []Item     `json:"items"`
 }
 
-// Item is one order line. Prices come from the products table, never the client.
+// Item is one order line. Prices come from the products table, not the client.
 type Item struct {
 	SKU       string `json:"sku"`
 	Name      string `json:"name"`

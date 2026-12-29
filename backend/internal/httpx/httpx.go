@@ -18,7 +18,7 @@ import (
 	"github.com/Puntadewaz/stockflow-inventory-sales/backend/internal/apperr"
 )
 
-const maxBodyBytes = 1 << 20 // 1 MiB; this API never needs more.
+const maxBodyBytes = 1 << 20 // 1 MiB, more than any request body here needs.
 
 type ctxKey int
 
@@ -58,7 +58,7 @@ type ListBody struct {
 //	{"error": {"code": "...", "message": "...", "requestId": "...", ...}}
 //
 // Unknown (non-apperr) errors become a generic 500; the cause is logged with
-// the request ID, never sent to the client.
+// the request ID and is not sent to the client.
 func Error(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error) {
 	var appErr *apperr.Error
 	if !errors.As(err, &appErr) {

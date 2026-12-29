@@ -13,8 +13,9 @@ import (
 	"github.com/Puntadewaz/stockflow-inventory-sales/backend/internal/platform/testdb"
 )
 
-// Integration tests run against real PostgreSQL (see testdb). They are the
-// proof for the data-safety requirements, not mocks.
+// These tests run against a real PostgreSQL database (see testdb), not mocks.
+// The data-safety rules depend on what the database actually does, so a mock
+// would prove nothing here.
 
 func requireAppErr(t *testing.T, err error, status int, code string) *apperr.Error {
 	t.Helper()
@@ -28,7 +29,7 @@ func requireAppErr(t *testing.T, err error, status int, code string) *apperr.Err
 	return ae
 }
 
-// Requirement: when any item is insufficient, nothing may be written.
+// Insufficient stock on any item means nothing is written.
 func TestCreateOrder_InsufficientStockWritesNothing(t *testing.T) {
 	pool := testdb.Open(t)
 	svc := order.NewService(pool)
@@ -67,8 +68,8 @@ func TestCreateOrder_InsufficientStockWritesNothing(t *testing.T) {
 	}
 }
 
-// Requirement: the happy path decrements stock, writes movements, and computes
-// the total on the server from the product prices.
+// Happy path: stock goes down, movements are written, and the total is
+// computed on the server from the product prices.
 func TestCreateOrder_HappyPath(t *testing.T) {
 	pool := testdb.Open(t)
 	svc := order.NewService(pool)
@@ -114,7 +115,7 @@ func TestCreateOrder_HappyPath(t *testing.T) {
 	}
 }
 
-// Requirement: validation failures happen before any write.
+// Validation failures are caught before any write.
 func TestCreateOrder_ValidationRejectsWithoutWriting(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -151,8 +152,8 @@ func TestCreateOrder_ValidationRejectsWithoutWriting(t *testing.T) {
 	}
 }
 
-// Requirement: 20 concurrent orders for 5 units yield exactly 5 successes,
-// 15 INSUFFICIENT_STOCK responses, and a final stock of 0 (never negative).
+// 20 concurrent orders for 5 units: exactly 5 succeed, 15 get
+// INSUFFICIENT_STOCK, and final stock is 0, not negative.
 // Run with `go test -race` against a real database.
 func TestCreateOrder_ConcurrentOversellNeverGoesNegative(t *testing.T) {
 	pool := testdb.Open(t)
@@ -211,8 +212,8 @@ func TestCreateOrder_ConcurrentOversellNeverGoesNegative(t *testing.T) {
 	}
 }
 
-// Requirement: cancel restores stock with `in` movements; a second cancel is 409;
-// an unknown order is 404.
+// Cancel restores stock with `in` movements. A second cancel returns 409,
+// and an unknown order returns 404.
 func TestCancelOrder(t *testing.T) {
 	pool := testdb.Open(t)
 	svc := order.NewService(pool)

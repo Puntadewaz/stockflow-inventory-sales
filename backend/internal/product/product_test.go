@@ -43,7 +43,7 @@ func TestUpdate_MissingIsNotFound(t *testing.T) {
 	requireStatus(t, err, 404, "NOT_FOUND")
 }
 
-// A product with movements (history) can never be deleted.
+// A product with movement history can't be deleted.
 func TestDelete_ProductWithHistoryIsConflict(t *testing.T) {
 	pool := testdb.Open(t)
 	svc := product.NewService(pool)

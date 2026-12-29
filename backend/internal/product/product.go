@@ -32,7 +32,7 @@ type Product struct {
 	CreatedAt      time.Time  `json:"created_at"`
 }
 
-// Summary is derived on the server so the UI never sums data it only sees a page of.
+// Summary is computed on the server, since the UI only sees one page of rows at a time.
 type Summary struct {
 	TotalProducts   int   `json:"total_products"`
 	ActiveProducts  int   `json:"active_products"`
@@ -110,9 +110,9 @@ func (s *Service) Update(ctx context.Context, id int, in UpdateInput) (Product, 
 	return getProduct(ctx, s.pool, id)
 }
 
-// Delete removes a product only when it has no movement history. History is
-// never deleted: the check runs under a row lock, and the foreign key from
-// sales_order_items backs it up if an order references the SKU.
+// Delete removes a product only when it has no movement history. The check
+// runs under a row lock, and the foreign key from sales_order_items backs it
+// up if an order references the SKU.
 func (s *Service) Delete(ctx context.Context, id int) error {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {

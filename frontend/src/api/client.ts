@@ -1,4 +1,4 @@
-// The only module that calls fetch. Components never build URLs or parse
+// The only module that calls fetch. Components don't build URLs or parse
 // error bodies themselves.
 import type {
   AdjustStockBody,
@@ -6,6 +6,8 @@ import type {
   ListResponse,
   Movement,
   Order,
+  OrderListParams,
+  OrderSummary,
   Product,
   ProductListParams,
   Summary,
@@ -110,6 +112,11 @@ export const api = {
     return request<ListResponse<Product>>(`/products${query({ ...params })}`);
   },
 
+  /** Current product state, including live stock. Used for the inline stock check. */
+  async getProduct(id: number): Promise<Product> {
+    return (await request<{ data: Product }>(`/products/${id}`)).data;
+  },
+
   async getSummary(): Promise<Summary> {
     return (await request<{ data: Summary }>('/products/summary')).data;
   },
@@ -120,6 +127,10 @@ export const api = {
 
   listMovements(productId: number, page = 1): Promise<ListResponse<Movement>> {
     return request<ListResponse<Movement>>(`/products/${productId}/movements${query({ page })}`);
+  },
+
+  listOrders(params: OrderListParams): Promise<ListResponse<OrderSummary>> {
+    return request<ListResponse<OrderSummary>>(`/orders${query({ ...params })}`);
   },
 
   async createOrder(body: CreateOrderBody): Promise<Order> {
